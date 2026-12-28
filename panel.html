@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><title>Railfare</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="panel.css">
+</head><body>
+<header>
+ <h1><svg width="29" height="26" viewBox="0 0 40 35" fill="#075ee9" aria-hidden="true"><path d="M5 5H21q7 0 11 6l6 9q3 5-2 5H3l3-5h22l-5-8H1zm-2 23h29l-4 4H1z"/></svg>Railfare</h1>
+ <button id="full" title="Open the full planner inside this extension">Full planner <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4h8v8m0-8L6 14M5 5H3v12h12v-2"/></svg></button>
+</header>
+<main>
+ <form id="searchForm">
+ <fieldset id="fields">
+ <label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cy="8.5" cx="8.5" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="q" autocomplete="off" maxlength="130" placeholder="Chicago to Milwaukee tomorrow" aria-label="Cities, dates, price or train"></label>
+ <div class="prefs">
+ <select id="mode" aria-label="Trip type"><option value="day">Day trip</option><option value="round">Round trip</option><option value="one">One way</option></select>
+ <select id="adults" aria-label="Travelers"><option value="1">1 adult</option><option value="2">2 adults</option></select>
+ <select id="cls" aria-label="Class"><option value="0">Any class</option><option value="1">Coach</option><option value="2">Business</option><option value="3">First</option><option value="4">Room</option></select>
+ </div>
+ <div class="route" id="route">
+  <label class="city"><span id="fromCode">From</span>
+   <input type="text" id="from" placeholder="City or code" aria-label="From city or station" autocomplete="off" spellcheck="false" maxlength="90" role="combobox" aria-controls="fromMenu" aria-autocomplete="list" aria-expanded="false"></label>
+   <div class="menu" role="listbox" id="fromMenu" aria-label="From stations" hidden></div>
+  <button type="button" id="swap" aria-label="Reverse direction" title="Reverse direction">⇄</button>
+  <label class="city"><span id="toCode">To</span>
+   <input type="text" id="to" placeholder="City or code" aria-label="To city or station" autocomplete="off" spellcheck="false" maxlength="90" role="combobox" aria-controls="toMenu" aria-autocomplete="list" aria-expanded="false"></label>
+   <div class="menu" role="listbox" id="toMenu" aria-label="To stations" hidden></div>
+ </div>
+ <div class="dates"><label><span id="outLabel">Travel date</span><input type="date" required id="out"></label><label id="backLabel" hidden>Return<input type="date" id="back"></label></div>
+ <div id="strip" aria-label="Nearby dates"></div>
+ <section id="calendar" hidden>
+ <div class="calNav"><button type="button" id="prev" aria-label="Previous month">‹</button><strong id="month"></strong><button type="button" id="next" aria-label="Next month">›</button></div>
+ <div class="pickDate"><button type="button" id="selectOut">Departure</button><button type="button" id="selectBack">Return</button></div>
+ <div id="grid"></div><p>Lowest total fare or number of direct departures.</p>
+ </section>
+ </fieldset>
+ <div class="actions" id="defaultActions">
+  <button type="submit" class="primary" id="scan">Scan this trip</button>
+  <button type="button" id="open" title="Search manually on Amtrak">Amtrak ↗</button>
+ </div>
+ <div id="controls" class="actions" hidden><button type="button" class="primary" id="view">View Amtrak ↗</button><button type="button" id="pause">Pause</button><button type="button" id="stop">Stop</button></div>
+ <div id="notice" aria-live="polite"></div>
+ <div id="permission">Scan only with <a href="https://www.amtrak.com/planning-booking/policies/web-notices-terms-of-use.html" target="_blank" rel="noreferrer">Amtrak’s permission</a>.</div>
+ <button type="button" id="corridor" hidden>NYC–Baltimore downtown planner ↗</button>
+ </form>
+ <section id="list">
+  <div class="tools">
+   <div><h2 id="heading">Trips</h2><span id="basis"></span></div>
+   <select id="sort" aria-label="Sort results"><option value="price">Lowest price</option><option value="early">Earliest first</option><option value="ride">Fastest ride</option><option value="stay">Longest visit</option></select>
+  </div>
+  <div class="filters"><label>Max $ <input id="limit" aria-label="Maximum total in dollars" inputmode="numeric" type="number" min="0" step="0.01" placeholder="Any"></label><label id="stayLabel">Visit <select id="stay" aria-label="Minimum time at destination"><option value="0">Any</option><option value="1">1h+</option><option value="2">2h+</option><option value="4">4h+</option><option value="6">6h+</option><option value="8">8h+</option><option value="10">10h+</option></select></label><button id="reset">Reset</button></div>
+  <div class="compare"><p id="source"></p><button id="compare" aria-pressed="false">Price vs. time</button></div>
+  <p id="explain" hidden></p>
+  <div id="routeNote" hidden></div>
+  <div id="results"></div>
+  <button id="more" hidden>Show more trips</button>
+ </section>
+ <footer>
+  <div><label><input id="enabled" type="checkbox" checked> Read visible fares</label><button id="clear">Clear scans</button></div>
+  <details><summary>Search tips &amp; privacy</summary>
+   <p>Search by city, station name or code. Try “Chicago to Seattle one way”, “NYP to BOS tomorrow”, “tomorrow after 8 am”, “Dec 30 to Jan 2”, “Acela under $300” or “day trip Dec 31 4h”. Times and train names filter the outbound. Prices cover everyone.</p>
+   <p>Schedules use the Dec 27, 2026 <a target="_blank" rel="noreferrer" href="https://content.amtrak.com/content/gtfs/GTFS.zip">Amtrak timetable</a> and the <a target="_blank" rel="noreferrer" href="https://geodata.bts.gov/datasets/usdot::amtrak-stations/about">U.S. DOT station directory</a>. Coverage varies. Bus stops may require a train connection. All times are local. +1 means the next day.</p>
+   <p>Typing filters saved prices. Enter starts a scan. Keep Amtrak visible. If you interact with the results, the scan pauses. Amtrak restricts automated retrieval. Use manual search unless permitted.</p>
+   <p>Fares from visible results replace saved estimates for that leg for 30 minutes. A round trip adds two one-way prices. Confirm times, passengers and prices on Amtrak. No ticket is selected or purchased.</p><p>Price vs. time keeps the cheapest option, then shows what extra money buys in visit time or one-way ride savings. Differences are measured against the cheapest trip.</p>
+   <p>Scan data stays in Chrome’s session. Clearing scans leaves the bundled Dec 24, 2026 snapshots and any trips or files saved separately in the full planner.</p>
+  </details>
+ </footer>
+</main>
+<script src="places.js"></script><script src="stations.js"></script><script src="timetable.js"></script><script src="routes.js"></script><script src="reader.js"></script><script src="store.js"></script><script src="fares.js"></script><script src="search.js"></script><script src="picker.js"></script><script src="panel.js"></script>
+</body></html>

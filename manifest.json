@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Railfare",
+  "version": "5.0.0",
+  "description": "Find Amtrak stations by city or code, check schedules and compare fares for one-way, day and round trips in Chrome.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "sidePanel"
+  ],
+  "action": {
+    "default_title": "Open Railfare",
+    "default_icon": {
+      "16": "railfare16.png",
+      "32": "railfare32.png",
+      "48": "railfare48.png",
+      "128": "railfare128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; frame-src 'none'"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amtrak.com/tickets/departure.html*"
+      ],
+      "js": [
+        "places.js",
+        "stations.js",
+        "reader.js",
+        "scan.js",
+        "watch.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "railfare16.png",
+    "32": "railfare32.png",
+    "48": "railfare48.png",
+    "128": "railfare128.png"
+  }
+}
